@@ -1,5 +1,9 @@
 # Cambios
 
+## Sin publicar
+
+- Corrige la carga del certificado de cliente en Windows: el fichero temporal con la clave se cierra antes de que `ssl` lo abra y se borra siempre después (#1, gracias a @joansart16).
+
 ## 0.2.0 (2026-09-28)
 
 - Una Agent Skill para agentes de programación (Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot y otros) y `manage.py verifactu_skill` para instalarla en el proyecto.
