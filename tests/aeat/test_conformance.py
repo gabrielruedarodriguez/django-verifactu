@@ -65,6 +65,7 @@ AEAT_ONLY = {
     "producer VAT number not in VIES": (RecordStatus.REJECTED, 1103),
 }
 
+
 def element(record, path: str):
     return record.find("/".join(tag(RECORDS, part) for part in path.split("/")))
 

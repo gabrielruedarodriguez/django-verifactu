@@ -220,9 +220,7 @@ def _close(submission: Submission, using: str, outcome: str, **answer) -> bool:
     # it is kept, and records only move from pending, so a later resend is harmless.
     if outcome == Submission.Outcome.ANSWERED:
         open_outcomes.append(Submission.Outcome.UNKNOWN)
-    closed = Submission._writes.using(using).filter(
-        pk=submission.pk, outcome__in=open_outcomes
-    )
+    closed = Submission._writes.using(using).filter(pk=submission.pk, outcome__in=open_outcomes)
     if not closed.update(**fields):
         return False
     for name, value in fields.items():

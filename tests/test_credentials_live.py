@@ -84,8 +84,10 @@ def test_canary_islands_time_is_accepted_on_time(company, settings):
     send_pending()
     offset = timezone.localtime(timezone.now(), record.generated_at.tzinfo).strftime("%z")
     stored = Record.objects.get()
-    assert etree.fromstring(record.xml).findtext(".//{*}FechaHoraHusoGenRegistro").endswith(
-        f"{offset[:3]}:{offset[3:]}"
+    assert (
+        etree.fromstring(record.xml)
+        .findtext(".//{*}FechaHoraHusoGenRegistro")
+        .endswith(f"{offset[:3]}:{offset[3:]}")
     )
     assert (stored.status, stored.error_code) == ("accepted", None)
 

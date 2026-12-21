@@ -186,9 +186,7 @@ def test_operation_date(operation_date, expected):
 
 
 def test_vat_rate_window_uses_the_operation_date():
-    invoice = replace(
-        INVOICE, operation_date=date(2024, 11, 15), lines=(line("2", "100", "2"),)
-    )
+    invoice = replace(INVOICE, operation_date=date(2024, 11, 15), lines=(line("2", "100", "2"),))
     assert codes(invoice) == []
 
 
@@ -324,6 +322,7 @@ def test_third_party_identification():
 
     assert by(Party("Emisor", tax_id=INVOICE.issuer_tax_id)) == [1188]
     assert by(Party("Gestoria", tax_id="12345678A")) == [1178]
+
     def foreign(id_type, number, country=None):
         return by(Party("Gestoria", foreign_id=ForeignId(id_type, number, country)))
 

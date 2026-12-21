@@ -255,9 +255,7 @@ def third_party_cases(owner: Party):
             third_party=Party("Gestor", tax_id="89890002A"), **by_third_party
         ),
         "third party not registered": change(third_party=not_registered, **by_third_party),
-        "third party with a Spanish official id": change(
-            third_party=official_id, **by_third_party
-        ),
+        "third party with a Spanish official id": change(third_party=official_id, **by_third_party),
         "third party with an EU VAT number": change(third_party=vat_number, **by_third_party),
         "billing agreement that does not exist": change(billing_agreement="AC-TEST-1"),
         "system agreement that does not exist": change(system_agreement="SIS-TEST-1"),
@@ -371,9 +369,7 @@ def business_cases(today: date, owner: Party):
         "operation date 21 years ago": lambda i: replace(
             i, operation_date=date(today.year - 21, 1, 1)
         ),
-        "operation date next week": lambda i: replace(
-            i, operation_date=today + timedelta(days=7)
-        ),
+        "operation date next week": lambda i: replace(i, operation_date=today + timedelta(days=7)),
         "operation date in two years": lambda i: replace(
             i, operation_date=date(today.year + 2, 1, 1)
         ),

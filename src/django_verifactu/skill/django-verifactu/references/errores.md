@@ -74,13 +74,17 @@ from django_verifactu.models import Record
 
 
 def last_record(obj) -> Record | None:
-    records = obj.verifactu_records.filter(installation__production=settings.VERIFACTU["PRODUCTION"])
+    records = obj.verifactu_records.filter(
+        installation__production=settings.VERIFACTU["PRODUCTION"]
+    )
     return records.order_by("installation__generation", "position").last()
 
 
 def needs_attention(obj) -> bool:
     record = last_record(obj)
-    return record is not None and (record.status == Record.Status.REJECTED or record.needs_amendment)
+    return record is not None and (
+        record.status == Record.Status.REJECTED or record.needs_amendment
+    )
 ```
 
 Para reaccionar en cuanto llega la respuesta, conecta un receptor a `record_answered` (references/envio.md).

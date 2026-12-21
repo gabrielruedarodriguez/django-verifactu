@@ -143,8 +143,7 @@ def _check_vat_igic_regime(line: TaxLine, invoice: Invoice) -> list[Violation]:
     ):
         return [Violation(1202, "entity group (06) needs base_at_cost and no F2, F3 or R5")]
     if regime is RegimeKey.CASH_ACCOUNTING and (
-        qualification in (S2, N1, N2)
-        or line.exemption in _CASH_ACCOUNTING_EXCLUDED
+        qualification in (S2, N1, N2) or line.exemption in _CASH_ACCOUNTING_EXCLUDED
     ):
         return [Violation(1203, "cash accounting (07) excludes S2, N1, N2 and E2-E5")]
     if regime is RegimeKey.OTHER_INDIRECT_TAX and qualification is not N2:

@@ -14,9 +14,7 @@ from tests.shop.models import Sale
 
 pytestmark = [requires_aeat, pytest.mark.django_db]
 NOT_IN_VIES = (Party("Kunde GmbH", foreign_id=ForeignId(IdType.VAT_NUMBER, "DE123456789")),)
-UNKNOWN_PERSON = (
-    Party("Cliente", foreign_id=ForeignId(IdType.NOT_REGISTERED, "12345678Z", "ES")),
-)
+UNKNOWN_PERSON = (Party("Cliente", foreign_id=ForeignId(IdType.NOT_REGISTERED, "12345678Z", "ES")),)
 
 
 def sale(company, prefix):

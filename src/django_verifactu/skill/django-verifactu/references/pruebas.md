@@ -60,7 +60,9 @@ def issue(number, **changes):
 def test_registering_writes_a_pending_record():
     record = issue("A-2026/001")
     assert (record.status, record.position) == ("pending", 1)
-    assert qr_url(record.content_object).startswith("https://prewww2.aeat.es/wlpl/TIKE-CONT/ValidarQR?")
+    assert qr_url(record.content_object).startswith(
+        "https://prewww2.aeat.es/wlpl/TIKE-CONT/ValidarQR?"
+    )
     assert notices() == [] and verify() == []
 
 

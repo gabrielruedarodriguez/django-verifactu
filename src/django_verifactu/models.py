@@ -140,9 +140,7 @@ class Submission(_Evidence):
 
 
 class SubmissionLine(_Evidence):
-    submission = models.ForeignKey(
-        Submission, models.PROTECT, related_name="lines", db_index=False
-    )
+    submission = models.ForeignKey(Submission, models.PROTECT, related_name="lines", db_index=False)
     record = models.ForeignKey(Record, models.PROTECT, related_name="lines")
     status = models.CharField(
         max_length=20, null=True, choices=[(s.value, s.value) for s in RecordStatus]

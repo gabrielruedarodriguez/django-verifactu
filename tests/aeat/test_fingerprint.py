@@ -33,13 +33,16 @@ def test_chained_registration():
 
 
 def test_chained_cancellation():
-    assert cancellation_fingerprint(
-        issuer_tax_id="89890001K",
-        invoice_number="12345679/G34",
-        issue_date="01-01-2024",
-        previous_fingerprint=FINGERPRINT_2,
-        generated_at="2024-01-01T19:20:40+01:00",
-    ) == "177547C0D57AC74748561D054A9CEC14B4C4EA23D1BEFD6F2E69E3A388F90C68"
+    assert (
+        cancellation_fingerprint(
+            issuer_tax_id="89890001K",
+            invoice_number="12345679/G34",
+            issue_date="01-01-2024",
+            previous_fingerprint=FINGERPRINT_2,
+            generated_at="2024-01-01T19:20:40+01:00",
+        )
+        == "177547C0D57AC74748561D054A9CEC14B4C4EA23D1BEFD6F2E69E3A388F90C68"
+    )
 
 
 def test_official_example_matches_its_own_fingerprint():

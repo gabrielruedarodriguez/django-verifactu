@@ -20,6 +20,7 @@ Lee este archivo cuando conectes el modelo de facturas del proyecto con django-v
 from django.db import models
 from django_verifactu.models import VerifactuRecords
 
+
 class Sale(models.Model):
     number = models.CharField(max_length=60)
     issue_date = models.DateField()
@@ -27,6 +28,7 @@ class Sale(models.Model):
     customer_nif = models.CharField(max_length=9)
     description = models.CharField(max_length=500)
     verifactu_records = VerifactuRecords()  # no necesita migración
+
 
 class SaleLine(models.Model):
     sale = models.ForeignKey(Sale, models.PROTECT, related_name="lines")
@@ -48,6 +50,7 @@ from django_verifactu.issuing import register
 
 from .models import Sale, SaleLine
 
+
 def to_invoice(sale: Sale) -> Invoice:
     # Un TaxLine por tipo de IVA: la AEAT admite como máximo 12 (4113).
     totals = defaultdict(lambda: [Decimal("0.00"), Decimal("0.00")])
@@ -65,6 +68,7 @@ def to_invoice(sale: Sale) -> Invoice:
             TaxLine(base=base, rate=rate, tax=tax) for rate, (base, tax) in sorted(totals.items())
         ),
     )
+
 
 def issue_sale(sale_fields: dict, line_fields: list[dict]) -> Sale:
     with transaction.atomic():
@@ -183,13 +187,19 @@ ORIGINAL = InvoiceId("B12345674", "A-2026/0001", date(2026, 9, 15))
 
 # F1 al 21 %: cuota total 21.00, importe total 121.00.
 f1 = Invoice(
-    **ISSUER, invoice_number="A-2026/0001", issue_date=date(2026, 9, 15),
-    description="Servicios de consultoría", recipients=(CUSTOMER,),
+    **ISSUER,
+    invoice_number="A-2026/0001",
+    issue_date=date(2026, 9, 15),
+    description="Servicios de consultoría",
+    recipients=(CUSTOMER,),
     lines=(TaxLine(base=Decimal("100.00"), rate=Decimal("21"), tax=Decimal("21.00")),),
 )
 # Varios tipos: una línea por tipo. Destinatario persona física.
 several = Invoice(
-    **ISSUER, invoice_number="A-2026/0002", issue_date=TODAY, description="Suministros varios",
+    **ISSUER,
+    invoice_number="A-2026/0002",
+    issue_date=TODAY,
+    description="Suministros varios",
     recipients=(Party("Lucía Martín Gómez", tax_id="12345678Z"),),
     lines=(
         TaxLine(base=Decimal("200.00"), rate=Decimal("21"), tax=Decimal("42.00")),
@@ -199,14 +209,21 @@ several = Invoice(
 )
 # F2 simplificada: sin destinatarios.
 f2 = Invoice(
-    **ISSUER, invoice_number="T-2026/0153", issue_date=date(2026, 9, 20),
-    description="Venta en tienda", invoice_type=InvoiceType.F2, recipients=(),
+    **ISSUER,
+    invoice_number="T-2026/0153",
+    issue_date=date(2026, 9, 20),
+    description="Venta en tienda",
+    invoice_type=InvoiceType.F2,
+    recipients=(),
     lines=(TaxLine(base=Decimal("8.26"), rate=Decimal("21"), tax=Decimal("1.73")),),
 )
 # Línea exenta (E1) junto a una sujeta: qualification=None y sin rate ni tax.
 exempt = Invoice(
-    **ISSUER, invoice_number="A-2026/0003", issue_date=TODAY,
-    description="Servicios según detalle", recipients=(CUSTOMER,),
+    **ISSUER,
+    invoice_number="A-2026/0003",
+    issue_date=TODAY,
+    description="Servicios según detalle",
+    recipients=(CUSTOMER,),
     lines=(
         TaxLine(base=Decimal("300.00"), qualification=None, exemption=ExemptionCause.E1),
         TaxLine(base=Decimal("40.00"), rate=Decimal("21"), tax=Decimal("8.40")),
@@ -215,31 +232,45 @@ exempt = Invoice(
 # Destinatario con NIF-IVA y línea no sujeta por reglas de localización (N2). La calificación
 # depende de la operación, no del país. Sin NIF-IVA: ForeignId(IdType.PASSPORT, "123456789", "US").
 foreign = Invoice(
-    **ISSUER, invoice_number="A-2026/0004", issue_date=TODAY, description="Desarrollo de software",
+    **ISSUER,
+    invoice_number="A-2026/0004",
+    issue_date=TODAY,
+    description="Desarrollo de software",
     recipients=(Party("Dupont SARL", foreign_id=ForeignId(IdType.VAT_NUMBER, "FR12345678901")),),
     lines=(TaxLine(base=Decimal("1500.00"), qualification=OperationQualification.N2),),
 )
 # R1 por diferencias: solo la diferencia, aquí negativa. Importe total -24.20.
 r1_differences = Invoice(
-    **ISSUER, invoice_number="R-2026/0001", issue_date=TODAY,
-    description="Descuento sobre la factura A-2026/0001", recipients=(CUSTOMER,),
-    invoice_type=InvoiceType.R1, correction_type=CorrectionType.DIFFERENCES,
+    **ISSUER,
+    invoice_number="R-2026/0001",
+    issue_date=TODAY,
+    description="Descuento sobre la factura A-2026/0001",
+    recipients=(CUSTOMER,),
+    invoice_type=InvoiceType.R1,
+    correction_type=CorrectionType.DIFFERENCES,
     corrected_invoices=(ORIGINAL,),
     lines=(TaxLine(base=Decimal("-20.00"), rate=Decimal("21"), tax=Decimal("-4.20")),),
 )
 # R1 por sustitución: las líneas llevan los importes nuevos completos.
 r1_substitution = Invoice(
-    **ISSUER, invoice_number="R-2026/0002", issue_date=TODAY,
-    description="Rectifica la factura A-2026/0001", recipients=(CUSTOMER,),
-    invoice_type=InvoiceType.R1, correction_type=CorrectionType.SUBSTITUTION,
+    **ISSUER,
+    invoice_number="R-2026/0002",
+    issue_date=TODAY,
+    description="Rectifica la factura A-2026/0001",
+    recipients=(CUSTOMER,),
+    invoice_type=InvoiceType.R1,
+    correction_type=CorrectionType.SUBSTITUTION,
     corrected_invoices=(ORIGINAL,),
     corrected_amounts=CorrectedAmounts(base=Decimal("100.00"), tax=Decimal("21.00")),
     lines=(TaxLine(base=Decimal("80.00"), rate=Decimal("21"), tax=Decimal("16.80")),),
 )
 # F3: sustituye la simplificada T-2026/0153.
 f3 = Invoice(
-    **ISSUER, invoice_number="A-2026/0005", issue_date=TODAY,
-    description="Factura en sustitución del tique T-2026/0153", recipients=(CUSTOMER,),
+    **ISSUER,
+    invoice_number="A-2026/0005",
+    issue_date=TODAY,
+    description="Factura en sustitución del tique T-2026/0153",
+    recipients=(CUSTOMER,),
     invoice_type=InvoiceType.F3,
     replaced_invoices=(InvoiceId("B12345674", "T-2026/0153", date(2026, 9, 20)),),
     lines=(TaxLine(base=Decimal("8.26"), rate=Decimal("21"), tax=Decimal("1.73")),),

@@ -16,13 +16,16 @@ from tests.shop.models import Sale
 
 pytestmark = pytest.mark.django_db
 REAL_NOW = timezone.now
-STORED_WITH_ERRORS = error(3000, "Registro de facturación duplicado.") + """
+STORED_WITH_ERRORS = (
+    error(3000, "Registro de facturación duplicado.")
+    + """
     <tikR:RegistroDuplicado>
       <tik:IdPeticionRegistroDuplicado>20260924100005</tik:IdPeticionRegistroDuplicado>
       <tik:EstadoRegistroDuplicado>AceptadaConErrores</tik:EstadoRegistroDuplicado>
       <tik:CodigoErrorRegistro>2001</tik:CodigoErrorRegistro>
       <tik:DescripcionErrorRegistro>NIF no censado</tik:DescripcionErrorRegistro>
     </tikR:RegistroDuplicado>"""
+)
 
 
 def later(monkeypatch, seconds):

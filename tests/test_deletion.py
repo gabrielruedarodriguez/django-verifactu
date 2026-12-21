@@ -1,4 +1,3 @@
-
 import pytest
 from django.contrib.admin.utils import NestedObjects
 from django.contrib.contenttypes.models import ContentType

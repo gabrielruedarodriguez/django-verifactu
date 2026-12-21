@@ -68,11 +68,14 @@ def error(code: int, description: str) -> str:
 
 
 REJECTION = error(1100, "Valor o tipo incorrecto del campo.")
-DUPLICATE = error(3000, "Registro de facturación duplicado.") + """
+DUPLICATE = (
+    error(3000, "Registro de facturación duplicado.")
+    + """
     <tikR:RegistroDuplicado>
       <tik:IdPeticionRegistroDuplicado>20260924100005</tik:IdPeticionRegistroDuplicado>
       <tik:EstadoRegistroDuplicado>Correcta</tik:EstadoRegistroDuplicado>
     </tikR:RegistroDuplicado>"""
+)
 PRESENTATION = """
   <tikR:DatosPresentacion>
     <tik:NIFPresentador>12345678Z</tik:NIFPresentador>
@@ -163,12 +166,15 @@ def stored_record(
 
 
 def query_response(*records: str, next_page: str = "") -> bytes:
-    key = next_page and f"""
+    key = (
+        next_page
+        and f"""
   <r:ClavePaginacion>
     <tik:IDEmisorFactura>89890001K</tik:IDEmisorFactura>
     <tik:NumSerieFactura>{next_page}</tik:NumSerieFactura>
     <tik:FechaExpedicionFactura>24-09-2026</tik:FechaExpedicionFactura>
   </r:ClavePaginacion>"""
+    )
     return f"""<env:Envelope xmlns:env="{SOAP}"><env:Body>
 <r:RespuestaConsultaFactuSistemaFacturacion
     xmlns:r="{WS}/RespuestaConsultaLR.xsd" xmlns:tik="{WS}/SuministroInformacion.xsd">
