@@ -221,14 +221,24 @@ def test_records_issued_while_the_aeat_answers_are_not_problems(held, monkeypatc
     [first] = accepted(*registered("A-1"))
     held.append(stored(first))
     answer = verifying.query
+    issued_late = []
 
     def query(tax_id, **options):
-        with transaction.atomic():
-            invoice = replace(INVOICE, invoice_number="A-2")
-            [late] = accepted(register(Sale.objects.create(number="A-2"), invoice))
-            amended = amend(first.content_object, replace(INVOICE, invoice_number="A-1"))
-        accepted(amended)
-        return [*answer(tax_id, **options), stored(late), stored(amended)]
+        # Issue the records only on the first query, whatever months verify goes through.
+        if not issued_late:
+            with transaction.atomic():
+                invoice = replace(INVOICE, invoice_number="A-2")
+                [late] = accepted(register(Sale.objects.create(number="A-2"), invoice))
+                amended = amend(first.content_object, replace(INVOICE, invoice_number="A-1"))
+            accepted(amended)
+            issued_late.extend([stored(late), stored(amended)])
+        month = options["year"], options["month"]
+        mine = [
+            r
+            for r in issued_late
+            if (r.invoice.issue_date.year, r.invoice.issue_date.month) == month
+        ]
+        return [*answer(tax_id, **options), *mine]
 
     monkeypatch.setattr(verifying, "query", query)
     assert verify(aeat=True) == []
